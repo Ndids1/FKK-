@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FKK Challenge</title>
+
+<style>
+  :root{
+    --bg:#0f1116;
+    --card:#171a22;
+    --line:rgba(255,255,255,.10);
+    --txt:#f3f5ff;
+    --muted:rgba(255,255,255,.75);
+  }
+
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    background: radial-gradient(1200px 700px at 20% 10%, #1b2450 0%, transparent 60%),
+                radial-gradient(900px 600px at 80% 30%, #4a1d3b 0%, transparent 55%),
+                var(--bg);
+    color:var(--txt);
+    text-align:center;
+    min-height:100vh;
+  }
+
+  header{
+    position:sticky;
+    top:0;
+    z-index:5;
+    padding:12px 14px;
+    background: rgba(15,17,22,.72);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+
+  .toprow{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+    max-width:900px;
+    margin:0 auto;
+  }
+
+  .counter{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  .pill{
+    padding:8px 12px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background: rgba(255,255,255,.06);
+    font-weight:700;
+    font-size:14px;
+  }
+
+  .progress{
+    opacity:.9;
+    font-size:13px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 12px;
+    background: rgba(255,255,255,.06);
+    white-space:nowrap;
+  }
+
+  .wrap{
+    max-width:900px;
+    margin: 18px auto 60px;
+    padding: 0 14px;
+  }
+
+  .card{
+    background: rgba(23,26,34,.72);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  }
+
+  img{
+    width:min(520px, 92vw);
+    max-height:62vh;
+    object-fit:cover;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.12);
+  }
+
+  .name{
+    font-size:22px;
+    font-weight:800;
+    margin:14px 0 6px;
+    letter-spacing:.2px;
+  }
+
+  .sub{
+    color:var(--muted);
+    margin:0 0 8px;
+    font-size:14px;
+  }
+
+  .buttons{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+
+  button{
+    padding:12px 18px;
+    border:none;
+    border-radius:14px;
+    font-size:16px;
+    font-weight:900;
+    cursor:pointer;
+    transition: transform .05s ease, opacity .2s ease;
+  }
+  button:active{ transform: translateY(1px); }
+  button:disabled{ opacity:.35; cursor:not-allowed; }
+
+  .fuck{ background:#ff2f6d; color:white; }
+  .kiss{ background:#ffb703; color:#1b1400; }
+  .kill{ background:#d00000; color:white; }
+
+  /* Intro */
+  #intro{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height: calc(100vh - 70px);
+  }
+  .title{
+    font-size:34px;
+    margin:6px 0 0;
+    letter-spacing:.4px;
+  }
+  .tag{
+    display:inline-block;
+    margin-top:10px;
+    padding:8px 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background: rgba(255,255,255,.06);
+    color:var(--muted);
+    font-weight:700;
+    font-size:13px;
+  }
+  .rules{
+    text-align:left;
+    max-width:520px;
+    margin:14px auto 0;
+    color:var(--muted);
+    line-height:1.45;
+    font-size:14px;
+  }
+  .start{
+    margin-top:14px;
+    width:min(320px, 90%);
+    background: linear-gradient(90deg, #3b82f6, #a855f7);
+    color:white;
+  }
+
+  #game{ display:none; }
+  #result{ display:none; }
+
+  .result-list{
+    text-align:left;
+    max-width:560px;
+    margin: 10px auto 0;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  .smallbtn{
+    margin-top:14px;
+    background: rgba(255,255,255,.10);
+    color:var(--txt);
+    border:1px solid var(--line);
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="toprow">
+    <div class="counter">
+      <div class="pill">Fuck: <span id="fuckCount">4</span></div>
+      <div class="pill">Kiss: <span id="kissCount">2</span></div>
+      <div class="pill">Kill: <span id="killCount">4</span></div>
+    </div>
+    <div class="progress">Foto <span id="stepNow">0</span>/<span id="stepTotal">10</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="card" style="width:min(720px, 100%);">
+      <div class="tag">FKK Challenge</div>
+      <h1 class="title">Fuck • Kiss • Kill</h1>
+      <p class="sub">Uma pessoa de cada vez. Escolhe bem — as escolhas são limitadas.</p>
+
+      <div class="rules">
+        <ul>
+          <li>Tens <b>4</b> Fuck, <b>2</b> Kiss e <b>4</b> Kill.</li>
+          <li>Quando uma opção chegar a <b>0</b>, fica bloqueada.</li>
+          <li>A ordem é fixa e não sabes “o impacto” das escolhas até ao fim 😈</li>
+        </ul>
+      </div>
+
+      <button class="start" onclick="startGame()">Começar</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game">
+    <div class="card">
+      <img id="photo" src="" alt="foto" />
+      <div class="name" id="name"></div>
+      <p class="sub">Escolhe uma opção:</p>
+
+      <div class="buttons">
+        <button class="fuck" id="btnFuck" onclick="choose('Fuck')">Fuck</button>
+        <button class="kiss" id="btnKiss" onclick="choose('Kiss')">Kiss</button>
+        <button class="kill" id="btnKill" onclick="choose('Kill')">Kill</button>
+      </div>
+
+      <button class="smallbtn" onclick="resetGame()" style="margin-top:16px;">Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="card">
+      <h2 style="margin:0 0 6px;">Resultados</h2>
+      <div class="result-list" id="resultList"></div>
+      <button class="smallbtn" onclick="resetGame()">Jogar outra vez</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Lista (ordem fixa)
+  const people = [
+    {name:"Angelina Jolie (Prime)", img:"1.jpg"},
+    {name:"Débora Gomes 🔥",        img:"2.jpg"},
+    {name:"Magui Corceiro",         img:"3.jpg"},
+    {name:"Gabi Moura",             img:"4.jpg"},   // <-- TROCA FEITA AQUI
+    {name:"Margot Robbie",          img:"5.jpg"},
+    {name:"Megan Fox (Prime)",      img:"6.jpg"},
+    {name:"Sofia Vergara",          img:"7.jpg"},
+    {name:"Angela White",           img:"8.jpg"},
+    {name:"Bárbara Bandeira",       img:"9.jpg"},
+    {name:"Sydney Sweeney",         img:"10.jpg"},
+  ];
+
+  let index = 0;
+  let fuck = 4, kiss = 2, kill = 4;
+  let results = [];
+
+  const intro = document.getElementById("intro");
+  const game = document.getElementById("game");
+  const result = document.getElementById("result");
+
+  const photo = document.getElementById("photo");
+  const nameEl = document.getElementById("name");
+
+  const fuckEl = document.getElementById("fuckCount");
+  const kissEl = document.getElementById("kissCount");
+  const killEl = document.getElementById("killCount");
+
+  const stepNowEl = document.getElementById("stepNow");
+  const stepTotalEl = document.getElementById("stepTotal");
+  stepTotalEl.textContent = people.length;
+
+  const btnFuck = document.getElementById("btnFuck");
+  const btnKiss = document.getElementById("btnKiss");
+  const btnKill = document.getElementById("btnKill");
+
+  function startGame(){
+    intro.style.display = "none";
+    game.style.display = "block";
+    loadPerson();
+  }
+
+  function updateCounters(){
+    fuckEl.textContent = fuck;
+    kissEl.textContent = kiss;
+    killEl.textContent = kill;
+
+    btnFuck.disabled = (fuck === 0);
+    btnKiss.disabled = (kiss === 0);
+    btnKill.disabled = (kill === 0);
+
+    stepNowEl.textContent = Math.min(index + 1, people.length);
+  }
+
+  function loadPerson(){
+    if(index >= people.length){
+      showResults();
+      return;
+    }
+    photo.src = people[index].img;
+    nameEl.textContent = people[index].name;
+    updateCounters();
+  }
+
+  function choose(type){
+    if(type==="Fuck" && fuck>0) fuck--;
+    else if(type==="Kiss" && kiss>0) kiss--;
+    else if(type==="Kill" && kill>0) kill--;
+    else return; // se tiver a 0 não faz nada
+
+    results.push(`.  → <b></b>`);
+    index++;
+    loadPerson();
+  }
+
+  function showResults(){
+    game.style.display = "none";
+    result.style.display = "block";
+    document.getElementById("resultList").innerHTML = results.join("<br>");
+    stepNowEl.textContent = people.length;
+  }
+
+  function resetGame(){
+    index = 0;
+    fuck = 4; kiss = 2; kill = 4;
+    results = [];
+    result.style.display = "none";
+    game.style.display = "none";
+    intro.style.display = "flex";
+    stepNowEl.textContent = 0;
+    // (quando clicares "Começar" volta a carregar)
+  }
+</script>
+
+</body>
+</html>
